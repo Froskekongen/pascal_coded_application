@@ -14,9 +14,11 @@ sequence---whether across time steps or across frequency bins---be exposed at
 signature depth two without expanding ordinary signatures to high truncation
 depths?
 
-Path signatures describe a sequence through iterated integrals of a continuous
-path constructed from the observations, so their behavior in activity
-recognition begins with the choice of increments~\cite{yang,generalised}.
+Classical path signatures describe a sequence through reparametrization-invariant
+iterated integrals of a continuous path~\cite{yang,generalised}. Because that
+invariance discards timing along a geometric curve, adapting signatures to
+activity recognition begins with how observations are converted into
+increments.
 Taking frame-to-frame differences of body-landmark coordinates records movement
 while discarding global translation, and prepending an initial step from a fixed
 origin restores sensitivity to the starting pose. For body-worn inertial
@@ -52,10 +54,13 @@ against two-time memory kernels. Weighting each increment solely by its own
 index before accumulation specializes the Volterra signature to a
 piecewise-constant, position-only kernel: it preserves the classical Chen
 concatenation and shuffle identities of ordinary signatures while making segment
-index shifts unit lower triangular in the Pascal basis. At the same time,
-trading truncation depth for polynomial copies is not a free reduction in
-dimension, since lifting \(C\) input channels by \(P\) copies creates \(PC\)
-lifted channels and up to \(\binom{PC}{2}\) depth-two signed areas.
+index shifts unit lower triangular in the Pascal basis. At the same time, trading truncation depth for \(P\) polynomial copies shifts
+complexity from exponential word length to quadratic channel-pair width---lifting
+\(C\) input channels to \(PC\) and up to \(\binom{PC}{2}\) depth-two signed
+areas---and even when higher-depth ordinary signatures share the same linear
+span, coordinate conditioning and redundancy alter regularized linear readouts.
+Basis orthogonalization, ridge geometry, and the choice of which channel pairs
+interact therefore sit at the core of the representation.
 
 \paragraph{Organization of the paper.}
 The exposition is self-contained, assuming only familiarity with multivariable

@@ -2,49 +2,60 @@
 \section*{Conclusions and future work}
 \addcontentsline{toc}{section}{Conclusions and future work}
 
-The two hand movements in Figure~\ref{fig:comp-movement} have the same
-depth-two signature of time and height. The signed area between the
-original and linearly weighted copies of the height increments is \(1/6\)
-when the rises are adjacent and \(1/2\) when they occur at opposite ends
-of the interval. We showed that, for any scalar sequence, the contribution
-of steps \(r<t\) to this area is \(\tfrac12(u_t-u_r)z_r z_t\).
-When the increments are power shares and the weights are frequencies,
-four times the area is the mean absolute difference between two
-frequencies drawn independently from the normalized power spectrum.
+A central difficulty in building mathematical representations of human activity
+is that real recordings rarely belong to a single geometric regime. A brief
+window of wearable or skeletal data routinely superimposes persistent states
+such as gravitational posture, transient coordinations defined by the ordering
+and spacing of movements, and periodic motions characterized by how energy
+spreads across frequencies. Classical path signatures offer an elegant,
+universal algebraic framework for sequential data, yet their defining
+reparametrization invariance---a strength when only geometric trace
+matters---works against linear classifiers whenever static levels, event
+spacing, or spectral dispersion carry the signal. Taken as a whole, this paper
+moves toward a more faithful mathematical representation of such data by showing
+that path-signature modeling rests on two separable design principles: choosing
+discrete increments that preserve the physical quantities of interest, and
+encoding position directly into those increments before accumulation so that
+timing and spread enter linearly at signature depth two.
 
-For a scalar sequence represented as a staircase, we showed that a
-linear projection of the ordinary signature through depth \(2P-1\)
-recovers the endpoints and signed areas of \(P\) polynomial copies.
-The proof uses the fact that the position coordinate stays fixed during
-each jump. We also constructed two paths along which time and displacement
-change simultaneously. Their ordinary signatures agree through depth
-three, yet their coded areas for \(P=2\) differ.
+Viewed conceptually, Pascal-coded signatures narrow the gap between expressive
+path algebra and finite-sample linear learning. Weighting increments by
+low-degree positional polynomials places pairwise temporal separation, spectral
+spread, and cross-channel timing directly inside elementary depth-two endpoints
+and signed areas, rather than deferring them to higher truncation depths where
+coordinate dimension grows exponentially. At the same time, the mathematical
+analysis underscores a broader lesson for representation theory in machine
+learning: algebraic expressiveness is not equivalent to statistical geometry.
+Even when a higher-depth ordinary signature contains the same linear functions
+in principle, scattering them across a wide, correlated tensor can degrade an
+isotropically regularized linear readout, whereas an orthogonally conditioned,
+low-depth basis aligns the representation's geometry with ridge regularization.
+Conversely, coding does not eliminate dimensionality trade-offs; it converts
+exponential growth in truncation depth into quadratic growth in channel pairs,
+making the structure of cross-channel interactions---which sensors or body parts
+are allowed to interact---a genuinely mathematical modeling choice rather than
+an implementation detail.
 
-On UCI HAR, our ridge classifier made \(58\) errors in \(2{,}947\) test
-windows using \(368\) features. Replacing the coded spectral shape
-coordinates with the depth-four staircase tensor signature nearly doubled
-the feature count to \(708\) and gave \(59\) errors. In the DSADS study,
-removing either the signed areas or the nonconstant position weights
-lowered accuracy by nearly four percentage points across held-out
-participants. For the \(180\) NATOPS test gestures, the comparison
-depended on which landmarks we paired. With all pairs included, Pascal
-coding reduced the error count from \(17\) to \(7\). With areas between
-different landmarks omitted, coding increased it from \(13\) to \(15\).
+Across smartphone accelerometry, body-worn multi-sensor arrays, and skeletal
+gesture trajectories, our exploratory studies reinforce this structural picture:
+retaining posture, movement timing, and spectral spread together consistently
+matters, cross-channel coded interactions can unlock structure that purely local
+summaries miss, and compact low-depth representations can operate at modest
+computational cost with simple linear readouts. Because public benchmarks
+informed the design of these representations and changes in feature width remain
+entangled with regularization, establishing how broadly these patterns transfer
+calls for pre-registered evaluations on unseen participants, sensor layouts, and
+interaction graphs chosen at matched feature budgets.
 
-Since we used these datasets to develop the features, we would like to
-fix the representations in advance and repeat the comparisons with new
-participants and sensor placements. We are also interested in robotic
-manipulation. When a robot picks up an object, does the timing of the
-lift relative to the rise in grip force help predict a slip? We could
-represent wrist motion by displacements and grip force by scaled sensor
-readings, preserving the force exerted while the wrist is still. We
-could then test whether including signed areas between force and motion
-improves prediction on new objects and at different lifting speeds.
-
-How small a delay between gripping and lifting can the coded areas
-resolve? To study this mathematically, we could fix two curves describing
-grip force and wrist height and shift the second curve in time. Suppose
-each sampling time is uncertain by at most \(\varepsilon\). For each pair
-of polynomial copies, we would like to bound the resulting variation in
-the signed area and determine which delays we can distinguish from
-sampling error alone.
+Beyond human activity recognition, the same structural triad---persistent state,
+relative timing across coupled channels, and harmonic spread---appears across
+embodied and physical sensing more broadly, from clinical gait analysis and
+physiological monitoring to robotic manipulation, where anticipating slip hinges
+on how steady contact force evolves alongside the timing of wrist motion.
+Extending this framework to such settings points to three clear mathematical
+directions: characterizing how low-degree coded areas resolve fine
+inter-channel delays under timing jitter and irregular sampling; designing
+sparse interaction graphs or task-adapted positional bases that retain
+separation sensitivity without quadratic channel growth; and exploiting
+shift-equivariant concatenation to embed coded representations cleanly into
+streaming and adaptive pipelines.
