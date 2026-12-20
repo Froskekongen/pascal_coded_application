@@ -1,0 +1,94 @@
+\phantomsection
+\section*{Reproducing the results}\label{app:reproducibility}
+\addcontentsline{toc}{section}{Reproducing the results}
+
+\newcommand{\repoFile}[2]{\href{https://github.com/Froskekongen/pascal_coded_application/blob/94f731000f7c73e72009cc33ebecab8548e0574c/#1}{#2}}
+\newcommand{\evidenceFile}[2]{\repoFile{paper/source/evidence/#1}{#2}}
+
+Code and results are available at
+\href{https://github.com/Froskekongen/pascal_coded_application/tree/94f731000f7c73e72009cc33ebecab8548e0574c}{\nolinkurl{github.com/Froskekongen/pascal_coded_application}}.
+The links in Table~\ref{tab:repro-index} point to the files in revision
+\texttt{94f7310}.
+
+\paragraph{Reproducing the classifiers.}
+The \repoFile{reproduction/README.md}{reproduction guide} describes how to
+run the examples with Python~3.14 and \texttt{tensorsig}~\cite{tensorsig}.
+From the repository root, run
+\begin{verbatim}
+    uv sync --locked
+    uv run python -m reproduction.checks
+    uv run python -m reproduction.uci_har --download
+    uv run python -m reproduction.natops --download
+\end{verbatim}
+The first two commands install the locked dependencies and check feature
+identities on small examples. The last two download the datasets, verify
+their checksums, and refit the classifiers. For UCI HAR, the scripts check
+the confusion matrices for \emph{compact368}, \emph{geometry57} and the
+supplied \(561\)-feature baseline, as well as the individual predictions for
+\emph{geometry57}. For NATOPS, they check all nine test prediction vectors
+and all \(585\) validation counts (\(9\) maps, \(13\) penalties and \(5\) folds).
+
+\paragraph{Checking the derivations and additional experiments.}
+Three verification scripts in \nolinkurl{paper/source/evidence/natops/}
+use only the Python standard library. They check the Pascal basis and
+movement examples using rational arithmetic and the spectral identities
+using double precision. The archive also contains the results of the \(187\)-configuration
+UCI HAR comparison, the DSADS study and the timing measurements.
+The \evidenceFile{har/README.md}{HAR and transfer notes} and
+\evidenceFile{timing/README.md}{timing notes} describe the original data
+caches, software and directory layout needed to rerun those studies.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+Result & Code & Records \\
+\midrule
+Two rises (Fig.~\ref{fig:comp-movement}, Example~\ref{ex:two-rises})
+  & \evidenceFile{natops/make_movement_figure.py}{Figure generation},
+    \repoFile{reproduction/checks.py}{feature checks}
+  & \evidenceFile{natops/verification_offset.json}{Endpoints and signed areas} \\[5pt]
+Polynomial bases, shifts and spectral spread (Sec.~\ref{app:offsets})
+  & \evidenceFile{natops/verify_pascal.py}{Pascal identities},
+    \evidenceFile{natops/verify_spectral.py}{spectral identities}
+  & \evidenceFile{natops/verification_pascal.json}{Exact arithmetic},
+    \evidenceFile{natops/verification_spectral.json}{numerical checks} \\[5pt]
+Depth-three collision and staircase projection (Sec.~\ref{app:depth-and-ridge})
+  & \evidenceFile{natops/verify_offset.py}{Clocked paths},
+    \evidenceFile{har/historical_selected_sources/ordinary_spectral.py}{staircase projection}
+  & \evidenceFile{natops/verification_offset.json}{Collision example},
+    \evidenceFile{har/consolidated_results/results.csv}{projected classifier results} \\[5pt]
+UCI HAR feature blocks and baselines (Tables~\ref{tab:compact-blocks}--\ref{tab:har-standalone})
+  & \repoFile{reproduction/uci_har.py}{Feature construction and ridge fit}
+  & \repoFile{reproduction/reference/har.json}{Reference scores},
+    \evidenceFile{har/geometry57_results/predictions.npz}{geometry predictions} \\[5pt]
+UCI HAR ablations and replacements (Tables~\ref{tab:har-standalone}--\ref{tab:ordinary-spectral})
+  & \evidenceFile{har/historical_selected_sources/ordinary_controls.py}{Raw controls},
+    \evidenceFile{har/historical_selected_sources/ordinary_spectral.py}{spectral controls}
+  & \evidenceFile{har/pool_results/results.csv}{Individual blocks},
+    \evidenceFile{har/consolidated_results/results.csv}{comparisons},
+    \evidenceFile{har/saved_metrics_verification.json}{metric checks} \\[5pt]
+NATOPS (Tables~\ref{tab:natops-maps}--\ref{tab:natops-results})
+  & \repoFile{reproduction/natops.py}{Nine feature maps and cross-validation}
+  & \repoFile{reproduction/reference/natops.json}{Reference predictions},
+    \evidenceFile{natops/offset_learning/results.json}{initial study},
+    \evidenceFile{natops/offset_learning/diagnostic_full_results.json}{additional controls} \\[5pt]
+DSADS (Table~\ref{tab:dsads})
+  & \evidenceFile{har/transfer/transforms/source_snapshot.zip}{Study source archive}
+  & \evidenceFile{har/transfer/transforms/summary/dsads_model_distribution.csv}{Per-family scores},
+    \evidenceFile{har/transfer/transforms/summary/selected_procedures.csv}{nested selection},
+    \evidenceFile{har/transfer/transforms/results/verification.json}{verification} \\[5pt]
+Subject-mixed UCI HAR and CPU timing (Table~\ref{tab:compute})
+  & \evidenceFile{timing/benchmark_pipeline.py}{Pipeline benchmark}
+  & \evidenceFile{timing/frozen_accuracy/results.csv}{Accuracy},
+    \evidenceFile{timing/timings.csv}{individual runs},
+    \evidenceFile{timing/summary.csv}{timing summary} \\
+\bottomrule
+\end{tabular}
+\caption{Each entry in the code and records columns links to the corresponding
+source file, archive or result in the repository.}
+\label{tab:repro-index}
+\end{table}
+\FloatBarrier

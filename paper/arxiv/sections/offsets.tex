@@ -52,14 +52,14 @@ first signature level retains \(P\) polynomial moments per input channel,
 \end{equation}
 allowing a linear readout to express any degree-\((P-1)\) temporal weighting
 \(\sum_{p=0}^{P-1} \beta_{pc} b_p(r)\), while level two adds polynomially
-weighted ordered pairs. At the full rank \(P = R\), \(\mathcal A \in \R^{R \times R}\)
-is invertible---indeed lower triangular up to column indices, with explicit
-binomial inverse
+weighted ordered pairs. At \(P = R\), the matrix \(\mathcal A\) is upper
+triangular because \(\mathcal A_{pr}=b_p(r)=0\) for \(p>r\). Its diagonal
+entries are positive, and binomial inversion gives
 \[
  z_r^c = \sum_{p=r}^{R-1} (-1)^{p-r} \binom{p}{r}\binom{R-1}{p} s_{c_p}
- \qquad (0 \leq r < R)
+ \qquad (0 \leq r < R),
 \]
----so the first-level coded endpoints alone reconstruct the entire sequence
+so the first-level coded endpoints alone reconstruct the entire sequence
 \(z_0, \ldots, z_{R-1}\) linearly.
 
 \subsection{Basis equivalence and the canonical QR orthogonal basis}\label{app:qr}

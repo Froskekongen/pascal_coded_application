@@ -1,10 +1,10 @@
 \section{Cross-subject transfer, split protocols, and computational cost}
 \label{app:additional}
 
-This section brings together two additional studies that complement the UCI HAR
-and NATOPS experiments in~\cite{mainpaper}: a nested cross-participant study on
-a 15-sensor body-worn dataset (DSADS), and an examination of subject-mixed
-window splitting and single-thread CPU pipeline runtime on UCI HAR.
+How well does the construction transfer to a different sensor layout?
+We first evaluate it on held-out participants wearing 15 sensors (DSADS).
+We then return to UCI HAR to examine the effect of mixing participants
+across splits and to measure the single-thread CPU cost of the pipeline.
 
 \subsection{Held-out participants on DSADS}\label{app:transfer}
 Does combining QR-Pascal temporal and spectral logsignatures generalize to unseen
@@ -99,7 +99,7 @@ points to \(89.06\%\) (\(998\) errors), while omitting the linear and quadratic
 position weights (\(P = 1\)) lowers accuracy by \(3.67\) percentage points to
 \(89.16\%\) (\(989\) errors), indicating that both ordered cross-channel areas and
 nonconstant position weights contribute materially on average across wearers. As
-documented in the archived transform study (\nolinkurl{evidence/har/transfer/transforms/}),
+documented in the archived transform study (Table~\ref{tab:repro-index}),
 this cohort had previously informed feature design, and selecting the
 representation family itself across a wider \(68\)-family candidate menu via the
 seven inner validation participants yields \(91.33\%\) pooled accuracy (\(791\)

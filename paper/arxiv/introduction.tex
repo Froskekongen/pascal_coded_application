@@ -1,0 +1,88 @@
+\phantomsection
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+A phone resting in a pocket can help distinguish sitting from standing
+even when its owner is almost still. The direction of gravity leaves a
+persistent signal in the accelerometer readings. For a hand gesture, the
+order and spacing of successive movements may carry much of the information.
+For walking, the rhythm of the steps can be informative even when the first
+step falls at a different point in each recording.
+
+Path signatures describe a sequence through iterated integrals of a path
+constructed from the observations. Their use in activity recognition
+therefore begins with a choice of path~\cite{yang,generalised}. If each
+increment is a change in hand position, the endpoint records net movement.
+If each increment is a sensor reading divided by the number of samples,
+the endpoint records the mean reading. If the increments are the shares
+of signal power in successive frequency bins, their partial sums trace the
+distribution of power across frequencies.
+
+Once we have chosen the increments, how can a linear classifier use the
+spacing between them? Consider a hand that rises by one unit twice. Let
+\(u\) and \(v\) be the positions of the two rises on a normalized time
+grid, with \(u<v\). Give each rise a second coordinate equal to its size
+times its position. The resulting two steps are \((1,u)\) and \((1,v)\).
+Closing the path by a straight line back to the origin gives a triangle
+of signed area
+\[
+  \frac12\det\begin{pmatrix}1&u\\1&v\end{pmatrix}
+  = \frac{v-u}{2}.
+\]
+The endpoint \((2,u+v)\) tells us how far the hand rose and when the
+rises occurred on average. The area tells us how far apart they were.
+Both quantities are available at signature depth two.
+
+We develop this observation using polynomial weights in a Pascal basis.
+Position-dependent weighting also appears in iterated sums, where FRUITS
+uses the separation of indices~\cite{fruits}, and in the broader framework
+of Volterra signatures~\cite{volterra}. Here the weights act on individual
+increments before the path is accumulated. For the original and linearly
+weighted copies, we add the signed triangle areas over all pairs of steps
+in chronological order. With power shares as increments and frequency as
+the weight, the resulting area is one quarter of the expected distance
+between two frequencies drawn independently according to those shares.
+
+\paragraph{What the coordinates measure.}
+Part~I starts with the two-rise example and develops the lift for several
+channels (Section~\ref{app:construction}). The Pascal basis makes the effect
+of shifting the origin of a segment explicit. On a fixed grid we can also
+orthogonalize the weights to improve numerical conditioning
+(Section~\ref{app:offsets}). Section~\ref{app:depth-and-ridge} compares two
+ways of incorporating position into an ordinary signature. When time and
+displacement vary together along each step, two paths can agree through
+depth three and still have different coded areas. When frequency advances
+only between successive power increments, the resulting staircase admits
+an exact linear projection onto the coded endpoints and areas. On a fixed
+grid of \(K\geq 3\) bins, staircase depth \(2P-1\) suffices for \(2\leq P\leq K\)
+copies of a scalar signal weighted by polynomials of degree below \(P\).
+
+\paragraph{What the classifier uses.}
+Part~II examines these choices with linear ridge classifiers. On smartphone
+recordings, we combine sensor levels, spectral shape and channel geometry,
+then replace each coded branch in turn with conventional signature features
+(Section~\ref{app:har}). On landmark trajectories, we vary which pairs of
+coordinates can interact (Section~\ref{app:natops}). We then study transfer
+across participants wearing multiple sensors and measure the cost of the
+smartphone pipeline (Section~\ref{app:additional}). We fit preprocessing
+and classifiers on the training partitions. The public benchmarks also
+informed the design of the feature families, so the comparisons are
+exploratory. Expanding \(C\) channels to \(PC\) introduces up to
+\(\binom{PC}{2}\) signed areas. We report feature counts alongside accuracy
+to make this cost visible.
+
+\paragraph{Notation and standing conventions.}
+Unless stated otherwise, a discrete sequence of length \(R \geq 2\) is indexed
+from zero by \(r \in \{0, \ldots, R-1\}\), with normalized grid points
+\(u_r := r/(R-1) \in [0, 1]\). For scalar data, \(z=(z_r)_{r=0}^{R-1}\)
+lists real-valued path increments, rather than accumulated positions.
+Vectors in \(\R^C\) or \(\R^d\) carry the standard
+Euclidean inner product \(\langle u, v\rangle = \sum_i u_i v_i\) and norm
+\(\|u\| = \sqrt{\langle u, u\rangle}\); for a matrix \(M\), \(\|M\|_F\) denotes
+the Frobenius norm \(\sqrt{\sum_{i,j} M_{ij}^2}\). Letters in a signature word
+\(i_1 \cdots i_k\) are written in chronological integration order from left to
+right, so \(S^{ij}(y) = \int_{0 < t_1 < t_2 < R} dy_{t_1}^i \, dy_{t_2}^j\).
+For any finite sequence \(z_0, \ldots, z_{N-1} \in \R\), sample means and
+standard deviations use the population normalization
+\(\bar z = N^{-1}\sum_{r=0}^{N-1} z_r\) and
+\(\sigma_z = \sqrt{N^{-1}\sum_{r=0}^{N-1}(z_r - \bar z)^2}\).

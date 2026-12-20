@@ -1,0 +1,44 @@
+\phantomsection
+\section*{Discussion and conclusions}
+\addcontentsline{toc}{section}{Discussion and conclusions}
+
+In Figure~\ref{fig:comp-movement}, moving the two rises closer together
+reduces the coded area from \(1/2\) to \(1/6\) while preserving both the
+total rise and the mean height. The spectral construction
+uses the same calculation with a different interpretation of an increment.
+Two peaks can move closer together while preserving their centroid, and the
+area then records the decrease in spectral spread. For signed increments,
+contributions from different pairs can cancel. In that setting the area
+summarizes the net effect of many pairs.
+
+The staircase calculation helps explain the smartphone results.
+For each normalized spectrum, the five nonconstant coordinates used in
+\emph{compact368} can be extracted by a fixed linear projection of a
+depth-five staircase signature. Applying that projection reproduced all
+\(2{,}947\) test predictions. Fitting ridge regression directly on the
+larger tensor can change the penalty on functions the two representations
+share and introduce additional directions for the fit. In practice, the
+depth-four staircase replacement
+already came within one error of \emph{compact368}, using \(708\) features
+in place of \(368\) (Table~\ref{tab:ordinary-spectral}).
+
+On NATOPS, the effect of coding depended on which channels interacted.
+Coding raised
+the number of correctly classified gestures from \(163\) to \(173\) out
+of \(180\) with all channel pairs, and lowered it from \(167\) to \(165\)
+with local pairs. Both full maps achieved the same training
+cross-validation accuracy. On DSADS, the fixed three-copy representation gave
+\(92.83\%\) accuracy across eight held-out participants, compared with
+\(89.06\%\) after dropping the areas and \(89.16\%\) after retaining only
+constant weights. Selecting among \(68\) representation families within the
+training folds gave \(91.33\%\). These exploratory results leave open how
+much of the gain in each comparison comes from the particular interactions
+and how much comes from the increase in feature dimension.
+
+An open question is which interactions justify their cost on new recordings.
+With \(P\) copies of \(C\) channels, the full area count grows as
+\(\binom{PC}{2}\). One way to test the role of spatial interactions is to
+fix a budget of channel pairs and compare within-landmark pairs with pairs
+linking different landmarks. Choosing those graphs and the regularization
+protocol before evaluating a new cohort would test how well the patterns
+observed here transfer to new participants.

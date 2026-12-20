@@ -26,9 +26,9 @@ polynomial increment lift developed below.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=.78\linewidth]{evidence/natops/movement_schedules.pdf}
+\includegraphics[width=.78\linewidth]{figures/movement_schedules.pdf}
 \caption{Two four-step schedules on \([0,1]\) with identical initial height
-\(0\), final height \(2\), and mean height \(1\) (\cite[Fig.~1]{mainpaper}).
+\(0\), final height \(2\), and mean height \(1\).
 The spread schedule \(a=(1,0,0,1)\) separates its unit rises across the
 interval; the central schedule \(b=(0,1,1,0)\) places them together.}
 \label{fig:comp-movement}
@@ -165,7 +165,7 @@ We label the lifted coordinates by copy number \(0,1\), so
 Coordinate \(0\) is the original copy and coordinate \(1\) is the
 position-weighted copy. Accumulating \(v_r\) gives a two-dimensional path
 \(y=(y^0,y^1)\). Its signed area in the \((y^0,y^1)\)-plane, closed by the
-endpoint chord, is \(J_{01}\), as in the main paper. The indices \(0,1\)
+endpoint chord, is \(J_{01}\). The indices \(0,1\)
 label coordinates, while \(r,t\) label steps. Applying~\eqref{eq:app-depth-two} gives
 \begin{equation}\label{eq:app-separation}
  J_{01} = \frac{1}{2}\sum_{0 \leq r < t < R} (z_r \cdot u_t z_t - u_r z_r \cdot z_t)
@@ -310,7 +310,7 @@ temporal trends and ordered cross-axis interactions across the window
 Sustained rhythmic activities such as walking or cycling concentrate variance in
 narrow frequency bands. To describe this concentration independently of the
 phases of the Fourier coefficients, we apply the Pascal lift to power ordered
-along the frequency axis~\cite{mainpaper}. Let
+along the frequency axis. Let
 \(e_0, \ldots, e_{K-1} \geq 0\) be the one-sided Fourier power of a real scalar
 signal at \(K \geq 2\) strictly increasing frequencies \(f_0 < \cdots < f_{K-1}\).
 Whenever total power \(E = \sum_{k=0}^{K-1} e_k\) is positive, the normalized
@@ -337,9 +337,9 @@ namely unit mass, the spectral centroid, and the noncentral second moment.
 The spectral centroid is the energy-weighted average frequency. For example,
 energy shares \(3/4\) at \(2\,\mathrm{Hz}\) and \(1/4\) at \(6\,\mathrm{Hz}\)
 give a centroid of \(3\,\mathrm{Hz}\). It describes where the power is centered,
-which need not be a frequency present in the signal. The main paper uses the
-normalized grid \(u_k=k/(K-1)\), so its centroid \(\sum_k u_kp_k\) lies in
-\([0,1]\); for equally spaced frequencies starting at zero, multiplying by
+which need not be a frequency present in the signal. On the normalized grid
+\(u_k=k/(K-1)\) used in our experiments, the centroid \(\sum_k u_kp_k\) lies in
+\([0,1]\). For equally spaced frequencies starting at zero, multiplying by
 \(f_{K-1}\) converts it to the original frequency units.
 
 For an independent copy \(G\) drawn from the same distribution \(\Pr(G = f_l) = p_l\),
