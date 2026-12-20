@@ -35,24 +35,31 @@
 \maketitle
 
 \begin{abstract}
-Two hand movements can have the same displacement and average height yet
-differ in the timing of their rises. We study how to make such differences
-visible to a linear classifier using path signatures. We weight copies of
-each increment by polynomials in its step index, expressed in a Pascal
-basis. At signature depth two, the signed area between the original and
-linearly weighted copies pairs each increment with every later one.
-Each product contributes in proportion to the distance between the steps.
-Applied to spectral power shares, this area measures the spread of power
-across frequencies. For scalar sequences, we recover the coded endpoints
-and areas by projecting a higher-depth staircase signature. We show why
-the argument changes when time and displacement vary simultaneously.
-In exploratory experiments
-on the official subject-disjoint split of the UCI HAR smartphone activity
-dataset, a ridge classifier with 368 features achieves \(98.03\%\) accuracy.
-Replacing the spectral shape coordinates with a depth-four staircase
-tensor signature gives \(98.00\%\) with 708 features. On landmark gestures,
-coding improves test accuracy when all channel pairs interact, but the
-gain disappears when interactions are restricted to a local graph.
+Activity recordings combine three distinct phenomena: static postures that
+persist across a window, transient movements distinguished by the ordering and
+spacing of displacements, and periodic motions concentrated in characteristic
+frequency bands. When such sequences are represented by path signatures for a
+linear readout, two design questions govern what the classifier can see: what
+quantity each discrete increment represents, and how positional spacing, whether
+across time steps or frequency bins, can be exposed at signature depth two. We
+study a polynomial lift that weights copies of each increment by polynomials in
+its index prior to path accumulation, formulated in a normalized Pascal basis.
+At depth two, the signed area between constant and linearly weighted copies sums
+ordered pairs of increments weighted by their index separation, exposing
+movement spacing in time and recovering one quarter of the Gini mean difference
+on normalized power spectra. We develop the lift's basis and shift
+algebra---connecting binomial shift equivariance and twisted Chen concatenation
+to canonical QR orthogonalization and position-only Volterra signatures---and
+clarify its relation to higher-depth ordinary signatures through a depth-three
+collision under simultaneous clock interpolation, an exact depth-\((2P-1)\)
+scalar staircase projection, and an analysis of ridge geometry. In exploratory
+experiments on the official subject-disjoint UCI HAR split, a \(368\)-feature
+linear ridge model combining coded temporal and spectral logsignatures with
+scale and geometric summaries achieves \(98.03\%\) accuracy, essentially
+matching a \(708\)-feature depth-four staircase control (\(98.00\%\)).
+Additional studies on NATOPS gestures, eight-subject DSADS transfer, and
+single-thread CPU runtime examine how channel interactions, feature width, and
+regularization govern empirical behavior.
 \end{abstract}
 
 \input{introduction.tex}

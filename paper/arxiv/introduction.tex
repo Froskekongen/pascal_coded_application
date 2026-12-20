@@ -2,74 +2,129 @@
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-A phone resting in a pocket can help distinguish sitting from standing
-even when its owner is almost still. The direction of gravity leaves a
-persistent signal in the accelerometer readings. For a hand gesture, the
-order and spacing of successive movements may carry much of the information.
-For walking, the rhythm of the steps can be informative even when the first
-step falls at a different point in each recording.
+Sequential observations from human activity combine three qualitatively
+different phenomena: static postures that persist across an observation window,
+transient movements distinguished by the ordering and spacing of displacements,
+and periodic motions whose energy concentrates at characteristic frequencies.
+When such sequences are mapped to features through path signatures and
+classified by a linear readout, two design questions govern what the classifier
+can see. First, what physical or statistical quantity should each discrete path
+increment represent? Second, how can positional spacing along a
+sequence---whether across time steps or across frequency bins---be exposed at
+signature depth two without expanding ordinary signatures to high truncation
+depths?
 
-Path signatures describe a sequence through iterated integrals of a path
-constructed from the observations. Their use in activity recognition
-therefore begins with a choice of path~\cite{yang,generalised}. If each
-increment is a change in hand position, the endpoint records net movement.
-If each increment is a sensor reading divided by the number of samples,
-the endpoint records the mean reading. If the increments are the shares
-of signal power in successive frequency bins, their partial sums trace the
-distribution of power across frequencies.
+Path signatures describe a sequence through iterated integrals of a continuous
+path constructed from the observations, so their behavior in activity
+recognition begins with the choice of increments~\cite{yang,generalised}.
+Taking frame-to-frame differences of body-landmark coordinates records movement
+while discarding global translation, and prepending an initial step from a fixed
+origin restores sensitivity to the starting pose. For body-worn inertial
+sensors, however, differencing removes constant gravitational orientation and
+merges static postures such as sitting, standing, and lying down; using scaled
+sensor readings as increments instead makes the first-level endpoint equal to
+the window mean. For rhythmic motion, treating normalized Fourier power shares
+ordered by frequency as increments turns cumulative sums into the empirical
+distribution of spectral energy across frequencies. Yet even after choosing
+increments and appending a uniform time channel, an ordinary depth-two signature
+pairs each spatial increment only against the clock rather than against other
+increments weighted by their separation. Symmetric rearrangements of identical
+rises---such as the spread and central movement schedules in
+Figure~\ref{fig:comp-movement}, which share the same initial, final, and average
+heights---therefore produce identical depth-two endpoints and zero signed area,
+forcing a conventional clocked signature to distinguish them at depth three.
 
-Once we have chosen the increments, how can a linear classifier use the
-spacing between them? Consider a hand that rises by one unit twice. Let
-\(u\) and \(v\) be the positions of the two rises on a normalized time
-grid, with \(u<v\). Give each rise a second coordinate equal to its size
-times its position. The resulting two steps are \((1,u)\) and \((1,v)\).
-Closing the path by a straight line back to the origin gives a triangle
-of signed area
-\[
-  \frac12\det\begin{pmatrix}1&u\\1&v\end{pmatrix}
-  = \frac{v-u}{2}.
-\]
-The endpoint \((2,u+v)\) tells us how far the hand rose and when the
-rises occurred on average. The area tells us how far apart they were.
-Both quantities are available at signature depth two.
+To make positional spacing visible directly at depth two, we attach \(P\)
+polynomially weighted copies to each discrete increment \emph{before}
+accumulating the path, expressed in a normalized Pascal (binomial) basis.
+Because the constant copy \(b_0(r) = 1\) sits alongside the linearly weighted
+copy \(b_1(r) = r/(R-1)\) and higher-degree terms, the depth-two signed area
+between constant and linear copies sums every chronologically ordered pair of
+increments weighted by their index separation. On temporal increments, this area
+separates spread from clustered movements at depth two; on normalized
+frequency-ordered power shares, the endpoints recover total mass and the
+spectral centroid while the constant--linear signed area equals one quarter of
+the Gini mean difference~\cite{gini}, measuring spectral spread independently of
+centroid and phase. Position-dependent weighting also arises in iterated sums
+via FRUITS~\cite{fruits}, which weights pairs by index separation, and in the
+broader framework of Volterra signatures~\cite{volterra}, which integrate
+against two-time memory kernels. Weighting each increment solely by its own
+index before accumulation specializes the Volterra signature to a
+piecewise-constant, position-only kernel: it preserves the classical Chen
+concatenation and shuffle identities of ordinary signatures while making segment
+index shifts unit lower triangular in the Pascal basis. At the same time,
+trading truncation depth for polynomial copies is not a free reduction in
+dimension, since lifting \(C\) input channels by \(P\) copies creates \(PC\)
+lifted channels and up to \(\binom{PC}{2}\) depth-two signed areas.
 
-We develop this observation using polynomial weights in a Pascal basis.
-Position-dependent weighting also appears in iterated sums, where FRUITS
-uses the separation of indices~\cite{fruits}, and in the broader framework
-of Volterra signatures~\cite{volterra}. Here the weights act on individual
-increments before the path is accumulated. For the original and linearly
-weighted copies, we add the signed triangle areas over all pairs of steps
-in chronological order. With power shares as increments and frequency as
-the weight, the resulting area is one quarter of the expected distance
-between two frequencies drawn independently according to those shares.
+\paragraph{Organization of the paper.}
+The exposition is self-contained, assuming only familiarity with multivariable
+calculus, linear algebra, and the basic definition of iterated-integral path
+signatures, and is organized in two parts. Part~I (Mathematical Foundations)
+develops the algebraic and analytical structure of the lift.
+Section~\ref{app:construction} starts from the two-rise movement example of
+Figure~\ref{fig:comp-movement}, defines depth-two tensor and logsignature
+coordinates alongside the Pascal increment lift, distinguishes linear readouts
+on tensor versus logsignature coordinates together with channel-interaction
+graphs, and formulates the three observation conventions for movement, posture,
+and frequency spectra. Section~\ref{app:offsets} interprets the lift as a linear
+compression of exact slot labels, establishes basis equivalence with monomials
+and uniqueness of the positive-diagonal QR discrete orthogonal
+basis~\cite{discreteqr}, derives the Vandermonde shift group and twisted Chen
+concatenation law for locally coded segments, and identifies the lift through
+both a nilpotent generator~\cite{ews} and a position-only Volterra
+kernel~\cite{volterra}. Section~\ref{app:depth-and-ridge} compares depth-two
+coded coordinates against higher-depth ordinary signatures: it derives the
+within-step quadratic correction under simultaneous linear clock interpolation
+and constructs an explicit depth-three collision, proves an exact
+depth-\((2P-1)\) linear projection from scalar frequency--mass staircases
+(specializing polynomial one-form signature
+calculus~\cite[Lem.~4.1]{polynomialoneforms}), and analyzes why two feature maps
+spanning the same affine space can still yield different ridge
+predictions~\cite{ridge}.
 
-\paragraph{What the coordinates measure.}
-Part~I starts with the two-rise example and develops the lift for several
-channels (Section~\ref{app:construction}). The Pascal basis makes the effect
-of shifting the origin of a segment explicit. On a fixed grid we can also
-orthogonalize the weights to improve numerical conditioning
-(Section~\ref{app:offsets}). Section~\ref{app:depth-and-ridge} compares two
-ways of incorporating position into an ordinary signature. When time and
-displacement vary together along each step, two paths can agree through
-depth three and still have different coded areas. When frequency advances
-only between successive power increments, the resulting staircase admits
-an exact linear projection onto the coded endpoints and areas. On a fixed
-grid of \(K\geq 3\) bins, staircase depth \(2P-1\) suffices for \(2\leq P\leq K\)
-copies of a scalar signal weighted by polynomials of degree below \(P\).
+Part~II (Experimental Studies) examines how these representation choices behave
+with linear ridge classifiers across wearable and skeletal benchmarks.
+Section~\ref{app:har} gives the complete specification of the three-branch
+\emph{compact368} representation on the official subject-disjoint UCI HAR
+split~\cite{har}, evaluates standalone blocks and single-block deletions,
+compares coded branches against conventional lead--lag and staircase signature
+replacements, and numerically verifies the depth-five staircase projection.
+Section~\ref{app:natops} specifies the anchored displacement path on NATOPS 3D
+landmark gestures~\cite{natopsoriginal,natops} and organizes nine depth-two
+logsignature maps as a nested filtration across full and local
+channel-interaction graphs under shared cross-validation.
+Section~\ref{app:additional} extends the empirical analysis to eight-participant
+leave-one-subject-out transfer on the \(15\)-sensor DSADS
+benchmark~\cite{dsads}, contrasts held-out-subject evaluation with the
+subject-mixed random-window UCI HAR split of SpikeDCL~\cite{spikedcl}, and
+documents single-thread CPU pipeline runtime. A reproducibility section at the
+end links every derivation, figure, and table to executable scripts built on
+\texttt{tensorsig}~\cite{tensorsig} and archived evidence records.
 
-\paragraph{What the classifier uses.}
-Part~II examines these choices with linear ridge classifiers. On smartphone
-recordings, we combine sensor levels, spectral shape and channel geometry,
-then replace each coded branch in turn with conventional signature features
-(Section~\ref{app:har}). On landmark trajectories, we vary which pairs of
-coordinates can interact (Section~\ref{app:natops}). We then study transfer
-across participants wearing multiple sensors and measure the cost of the
-smartphone pipeline (Section~\ref{app:additional}). We fit preprocessing
-and classifiers on the training partitions. The public benchmarks also
-informed the design of the feature families, so the comparisons are
-exploratory. Expanding \(C\) channels to \(PC\) introduces up to
-\(\binom{PC}{2}\) signed areas. We report feature counts alongside accuracy
-to make this cost visible.
+\paragraph{Mathematical status and empirical scope.}
+The two parts of this paper establish different kinds of conclusions, and it is
+useful to state that boundary at the outset. Part~I
+(Sections~\ref{app:construction}--\ref{app:depth-and-ridge}) proves exact
+algebraic and analytical statements about discrete increment lifts, polynomial
+basis changes, concatenated segments, and iterated integrals. These results
+characterize what chosen coordinates represent and which linear spans coincide;
+they do not imply universal reductions in feature count or runtime, since
+lifting \(C\) input channels by \(P\) polynomial copies produces \(PC\) channels
+and quadratically many pairwise areas. Part~I combines established signature and
+polynomial identities with explicit derivations for the increment lifts studied
+here.
+
+Part~II (Sections~\ref{app:har}--\ref{app:additional}) studies how these
+representation choices interact with linear ridge classifiers on public activity
+and gesture datasets. Throughout every experiment, all data-dependent
+quantities---axis standardization, triad RMS calibration, constant-column
+variance masks, final feature scaling, and cross-validated ridge penalties---are
+fitted strictly on training partitions without access to held-out test windows.
+At the same time, because these public benchmarks informed the iterative design
+of the feature families, all empirical results should be read as exploratory
+studies of representation geometry rather than pre-registered confirmatory
+trials.
 
 \paragraph{Notation and standing conventions.}
 Unless stated otherwise, a discrete sequence of length \(R \geq 2\) is indexed

@@ -2,43 +2,85 @@
 \section*{Discussion and conclusions}
 \addcontentsline{toc}{section}{Discussion and conclusions}
 
-In Figure~\ref{fig:comp-movement}, moving the two rises closer together
-reduces the coded area from \(1/2\) to \(1/6\) while preserving both the
-total rise and the mean height. The spectral construction
-uses the same calculation with a different interpretation of an increment.
-Two peaks can move closer together while preserving their centroid, and the
-area then records the decrease in spectral spread. For signed increments,
-contributions from different pairs can cancel. In that setting the area
-summarizes the net effect of many pairs.
+Returning to the two design questions posed in the introduction clarifies both
+what Pascal-coded signatures achieve and where their boundaries lie. On the
+first question---what a discrete path increment should represent---the same
+depth-two separation calculation takes on distinct physical roles across
+observation conventions. Applied to anchored landmark displacements, signed
+areas expose relative motion and spacing from the starting pose; applied to
+scaled, uncentered inertial readings, keeping the constant copy preserves
+gravitational posture while higher polynomial copies supply temporal order and
+cross-axis interactions; applied to frequency-ordered normalized Fourier power
+shares, the constant--linear signed area computes one quarter of the Gini mean
+difference, recording spectral spread independently of centroid and oscillation
+phase. Two caveats accompany these interpretations: with signed increments,
+opposing pairs can cancel so the area summarizes net weighted separation rather
+than individual delays; with unit-normalized spectra, overall signal strength is
+discarded and must be restored separately, as confirmed on UCI HAR when deleting
+the \(40\) bin-amplitude summaries adds \(26\) errors
+(Table~\ref{tab:har-deletions}).
 
-The staircase calculation helps explain the smartphone results.
-For each normalized spectrum, the five nonconstant coordinates used in
-\emph{compact368} can be extracted by a fixed linear projection of a
-depth-five staircase signature. Applying that projection reproduced all
-\(2{,}947\) test predictions. Fitting ridge regression directly on the
-larger tensor can change the penalty on functions the two representations
-share and introduce additional directions for the fit. In practice, the
-depth-four staircase replacement
-already came within one error of \emph{compact368}, using \(708\) features
-in place of \(368\) (Table~\ref{tab:ordinary-spectral}).
+On the second question---how depth-two polynomial coding relates to higher-depth
+ordinary signatures---Part~I shows that trading truncation depth for channel
+copies is governed by path geometry and ridge conditioning rather than depth
+alone. Lifting \(C\) channels by \(P\) copies expands the full depth-two
+logsignature to \(PC + \binom{PC}{2}\) coordinates, so lowering depth to two
+does not automatically reduce ambient dimension. For scalar frequency spectra,
+however, where each stream is lifted independently, the compactness advantage is
+sharp. Theorem~\ref{prop:staircase-projection} proves that the five nonconstant
+\(P=3\) QR-Pascal coordinates of every normalized spectrum lie inside the linear
+span of the two-channel \((F, M)\) staircase tensor signature through depth
+five, and applying that exact linear projection on UCI HAR reproduces all
+\(2{,}947\) test predictions of \emph{compact368} identically (\(98.03\%\),
+\(58\) errors; Table~\ref{tab:ordinary-spectral}). Fitting ridge regression
+directly to the unprojected staircase tensors illustrates the metric sensitivity
+analyzed in Section~\ref{app:fixed-endpoints}: depth four essentially ties
+\emph{compact368} (\(98.00\%\), \(59\) errors) using \(440\) spectral columns
+instead of \(100\) (\(708\) features versus \(368\)), while expanding to all
+\(1{,}040\) depth-five tensor columns increases errors slightly to \(64\) under
+\(\alpha = 10\). Conversely, Example~\ref{ex:depth-three-collision} shows why
+this exact projection relies on holding position fixed during each jump: once
+time and displacement vary simultaneously along piecewise-linear segments,
+within-step quadratic interpolation terms prevent exact recovery even from the
+full depth-three clocked signature.
 
-On NATOPS, the effect of coding depended on which channels interacted.
-Coding raised
-the number of correctly classified gestures from \(163\) to \(173\) out
-of \(180\) with all channel pairs, and lowered it from \(167\) to \(165\)
-with local pairs. Both full maps achieved the same training
-cross-validation accuracy. On DSADS, the fixed three-copy representation gave
-\(92.83\%\) accuracy across eight held-out participants, compared with
-\(89.06\%\) after dropping the areas and \(89.16\%\) after retaining only
-constant weights. Selecting among \(68\) representation families within the
-training folds gave \(91.33\%\). These exploratory results leave open how
-much of the gain in each comparison comes from the particular interactions
-and how much comes from the increase in feature dimension.
+Across Part~II, these structural properties translate into complementary
+empirical lessons while underscoring the limits of exploratory comparisons. On
+subject-disjoint UCI HAR, individual branches score \(81.98\%\)--\(85.14\%\),
+yet their combination in \emph{compact368} reaches \(98.03\%\) (\(58\) errors)
+versus \(95.72\%\) (\(126\) errors) for the supplied \(561\)-feature baseline
+(Table~\ref{tab:har-standalone}); on the subject-mixed SpikeDCL partition, the
+same deterministic pipeline completes training over \(6{,}591\) windows in
+\(1.49\,\mathrm{s}\) and batch inference over \(2{,}060\) windows in
+\(0.46\,\mathrm{s}\) on a single CPU thread (Table~\ref{tab:compute}). On the
+\(15\)-sensor DSADS benchmark, the generic per-sensor \(P=3\) temporal and
+spectral logsignature transfers across eight held-out wearers at \(92.83\%\)
+pooled accuracy (between-participant SD \(1.20\) percentage points), whereas
+dropping signed areas (\(89.06\%\)) or restricting to constant weights
+(\(89.16\%\)) lowers accuracy by nearly four percentage points; inner selection
+among \(68\) candidate families yields \(91.33\%\), reflecting selection
+variability across seven validation subjects (Table~\ref{tab:dsads}). On NATOPS
+landmark gestures, coding raises held-out accuracy from \(90.56\%\)
+(\(163/180\)) for \emph{Ordinary full} to \(96.11\%\) (\(173/180\)) for
+\emph{Pascal full}---a gain not reproduced by weighted endpoints or coded-clock
+areas alone---yet lowers accuracy on the restricted local graph from
+\(92.78\%\) (\(167/180\)) to \(91.67\%\) (\(165/180\))
+(Table~\ref{tab:natops-results}). Because five-fold training cross-validation
+ranks \emph{Pascal full} (\(92.22\%\)) slightly below the local maps
+(\(92.78\%\)--\(93.89\%\)) while the full lift triples ambient dimension from
+\(423\) to \(1{,}275\) and shifts the selected penalty, these exploratory
+contrasts leave open how much of each gain comes from cross-landmark
+interactions versus feature width and regularization.
 
-An open question is which interactions justify their cost on new recordings.
-With \(P\) copies of \(C\) channels, the full area count grows as
-\(\binom{PC}{2}\). One way to test the role of spatial interactions is to
-fix a budget of channel pairs and compare within-landmark pairs with pairs
-linking different landmarks. Choosing those graphs and the regularization
-protocol before evaluating a new cohort would test how well the patterns
-observed here transfer to new participants.
+Three directions follow naturally. First, isolating spatial interactions on
+unseen participants calls for pre-registered subject-disjoint studies that fix
+an edge budget \(|E|\) and compare within-landmark and cross-landmark
+graphs---alongside multi-scale windowed signatures~\cite{generalised} and
+FRUITS~\cite{fruits} at matched dimension---with graphs and regularization
+frozen prior to test evaluation. Second, because full coding scales as
+\(\binom{PC}{2}\), learned positional bases or low-rank channel projections
+could retain separation sensitivity while curbing width on high-channel data.
+Third, in streaming settings without windowed Fourier recomputation, the
+Vandermonde shift group and twisted Chen law~\eqref{eq:reset-chen} offer a
+direct algebraic route to pairing incrementally updated Pascal blocks with
+online readout adaptation~\cite{sigadapt}.

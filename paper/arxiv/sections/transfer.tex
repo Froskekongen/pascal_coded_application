@@ -1,10 +1,11 @@
 \section{Cross-subject transfer, split protocols, and computational cost}
 \label{app:additional}
 
-How well does the construction transfer to a different sensor layout?
-We first evaluate it on held-out participants wearing 15 sensors (DSADS).
-We then return to UCI HAR to examine the effect of mixing participants
-across splits and to measure the single-thread CPU cost of the pipeline.
+This section brings together two studies that extend the UCI HAR and NATOPS
+analyses of Sections~\ref{app:har} and~\ref{app:natops}: a nested
+cross-participant study on a 15-sensor body-worn dataset (DSADS), and an
+examination of subject-mixed window splitting and single-thread CPU pipeline
+runtime on UCI HAR.
 
 \subsection{Held-out participants on DSADS}\label{app:transfer}
 Does combining QR-Pascal temporal and spectral logsignatures generalize to unseen
