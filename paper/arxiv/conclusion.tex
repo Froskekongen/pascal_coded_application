@@ -1,86 +1,50 @@
 \phantomsection
-\section*{Discussion and conclusions}
-\addcontentsline{toc}{section}{Discussion and conclusions}
+\section*{Conclusions and future work}
+\addcontentsline{toc}{section}{Conclusions and future work}
 
-Returning to the two design questions posed in the introduction clarifies both
-what Pascal-coded signatures achieve and where their boundaries lie. On the
-first question---what a discrete path increment should represent---the same
-depth-two separation calculation takes on distinct physical roles across
-observation conventions. Applied to anchored landmark displacements, signed
-areas expose relative motion and spacing from the starting pose; applied to
-scaled, uncentered inertial readings, keeping the constant copy preserves
-gravitational posture while higher polynomial copies supply temporal order and
-cross-axis interactions; applied to frequency-ordered normalized Fourier power
-shares, the constant--linear signed area computes one quarter of the Gini mean
-difference, recording spectral spread independently of centroid and oscillation
-phase. Two caveats accompany these interpretations: with signed increments,
-opposing pairs can cancel so the area summarizes net weighted separation rather
-than individual delays; with unit-normalized spectra, overall signal strength is
-discarded and must be restored separately, as confirmed on UCI HAR when deleting
-the \(40\) bin-amplitude summaries adds \(26\) errors
-(Table~\ref{tab:har-deletions}).
+The two hand movements in Figure~\ref{fig:comp-movement} have the same
+depth-two signature of time and height. The signed area between the
+original and linearly weighted copies of the height increments is \(1/6\)
+when the rises are adjacent and \(1/2\) when they occur at opposite ends
+of the interval. We showed that, for any scalar sequence, the contribution
+of steps \(r<t\) to this area is \(\tfrac12(u_t-u_r)z_r z_t\).
+When the increments are power shares and the weights are frequencies,
+four times the area is the mean absolute difference between two
+frequencies drawn independently from the normalized power spectrum.
 
-On the second question---how depth-two polynomial coding relates to higher-depth
-ordinary signatures---Part~I shows that trading truncation depth for channel
-copies is governed by path geometry and ridge conditioning rather than depth
-alone. Lifting \(C\) channels by \(P\) copies expands the full depth-two
-logsignature to \(PC + \binom{PC}{2}\) coordinates, so lowering depth to two
-does not automatically reduce ambient dimension. For scalar frequency spectra,
-however, where each stream is lifted independently, the compactness advantage is
-sharp. Theorem~\ref{prop:staircase-projection} proves that the five nonconstant
-\(P=3\) QR-Pascal coordinates of every normalized spectrum lie inside the linear
-span of the two-channel \((F, M)\) staircase tensor signature through depth
-five, and applying that exact linear projection on UCI HAR reproduces all
-\(2{,}947\) test predictions of \emph{compact368} identically (\(98.03\%\),
-\(58\) errors; Table~\ref{tab:ordinary-spectral}). Fitting ridge regression
-directly to the unprojected staircase tensors illustrates the metric sensitivity
-analyzed in Section~\ref{app:fixed-endpoints}: depth four essentially ties
-\emph{compact368} (\(98.00\%\), \(59\) errors) using \(440\) spectral columns
-instead of \(100\) (\(708\) features versus \(368\)), while expanding to all
-\(1{,}040\) depth-five tensor columns increases errors slightly to \(64\) under
-\(\alpha = 10\). Conversely, Example~\ref{ex:depth-three-collision} shows why
-this exact projection relies on holding position fixed during each jump: once
-time and displacement vary simultaneously along piecewise-linear segments,
-within-step quadratic interpolation terms prevent exact recovery even from the
-full depth-three clocked signature.
+For a scalar sequence represented as a staircase, we showed that a
+linear projection of the ordinary signature through depth \(2P-1\)
+recovers the endpoints and signed areas of \(P\) polynomial copies.
+The proof uses the fact that the position coordinate stays fixed during
+each jump. We also constructed two paths along which time and displacement
+change simultaneously. Their ordinary signatures agree through depth
+three, yet their coded areas for \(P=2\) differ.
 
-Across Part~II, these structural properties translate into complementary
-empirical lessons while underscoring the limits of exploratory comparisons. On
-subject-disjoint UCI HAR, individual branches score \(81.98\%\)--\(85.14\%\),
-yet their combination in \emph{compact368} reaches \(98.03\%\) (\(58\) errors)
-versus \(95.72\%\) (\(126\) errors) for the supplied \(561\)-feature baseline
-(Table~\ref{tab:har-standalone}); on the subject-mixed SpikeDCL partition, the
-same deterministic pipeline completes training over \(6{,}591\) windows in
-\(1.49\,\mathrm{s}\) and batch inference over \(2{,}060\) windows in
-\(0.46\,\mathrm{s}\) on a single CPU thread (Table~\ref{tab:compute}). On the
-\(15\)-sensor DSADS benchmark, the generic per-sensor \(P=3\) temporal and
-spectral logsignature transfers across eight held-out wearers at \(92.83\%\)
-pooled accuracy (between-participant SD \(1.20\) percentage points), whereas
-dropping signed areas (\(89.06\%\)) or restricting to constant weights
-(\(89.16\%\)) lowers accuracy by nearly four percentage points; inner selection
-among \(68\) candidate families yields \(91.33\%\), reflecting selection
-variability across seven validation subjects (Table~\ref{tab:dsads}). On NATOPS
-landmark gestures, coding raises held-out accuracy from \(90.56\%\)
-(\(163/180\)) for \emph{Ordinary full} to \(96.11\%\) (\(173/180\)) for
-\emph{Pascal full}---a gain not reproduced by weighted endpoints or coded-clock
-areas alone---yet lowers accuracy on the restricted local graph from
-\(92.78\%\) (\(167/180\)) to \(91.67\%\) (\(165/180\))
-(Table~\ref{tab:natops-results}). Because five-fold training cross-validation
-ranks \emph{Pascal full} (\(92.22\%\)) slightly below the local maps
-(\(92.78\%\)--\(93.89\%\)) while the full lift triples ambient dimension from
-\(423\) to \(1{,}275\) and shifts the selected penalty, these exploratory
-contrasts leave open how much of each gain comes from cross-landmark
-interactions versus feature width and regularization.
+On UCI HAR, our ridge classifier made \(58\) errors in \(2{,}947\) test
+windows using \(368\) features. Replacing the coded spectral shape
+coordinates with the depth-four staircase tensor signature nearly doubled
+the feature count to \(708\) and gave \(59\) errors. In the DSADS study,
+removing either the signed areas or the nonconstant position weights
+lowered accuracy by nearly four percentage points across held-out
+participants. For the \(180\) NATOPS test gestures, the comparison
+depended on which landmarks we paired. With all pairs included, Pascal
+coding reduced the error count from \(17\) to \(7\). With areas between
+different landmarks omitted, coding increased it from \(13\) to \(15\).
 
-Three directions follow naturally. First, isolating spatial interactions on
-unseen participants calls for pre-registered subject-disjoint studies that fix
-an edge budget \(|E|\) and compare within-landmark and cross-landmark
-graphs---alongside multi-scale windowed signatures~\cite{generalised} and
-FRUITS~\cite{fruits} at matched dimension---with graphs and regularization
-frozen prior to test evaluation. Second, because full coding scales as
-\(\binom{PC}{2}\), learned positional bases or low-rank channel projections
-could retain separation sensitivity while curbing width on high-channel data.
-Third, in streaming settings without windowed Fourier recomputation, the
-Vandermonde shift group and twisted Chen law~\eqref{eq:reset-chen} offer a
-direct algebraic route to pairing incrementally updated Pascal blocks with
-online readout adaptation~\cite{sigadapt}.
+Since we used these datasets to develop the features, we would like to
+fix the representations in advance and repeat the comparisons with new
+participants and sensor placements. We are also interested in robotic
+manipulation. When a robot picks up an object, does the timing of the
+lift relative to the rise in grip force help predict a slip? We could
+represent wrist motion by displacements and grip force by scaled sensor
+readings, preserving the force exerted while the wrist is still. We
+could then test whether including signed areas between force and motion
+improves prediction on new objects and at different lifting speeds.
+
+How small a delay between gripping and lifting can the coded areas
+resolve? To study this mathematically, we could fix two curves describing
+grip force and wrist height and shift the second curve in time. Suppose
+each sampling time is uncertain by at most \(\varepsilon\). For each pair
+of polynomial copies, we would like to bound the resulting variation in
+the signed area and determine which delays we can distinguish from
+sampling error alone.
