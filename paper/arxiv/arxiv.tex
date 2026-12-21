@@ -25,10 +25,9 @@
 
 \title{Building Activity Representations with\\Pascal-Coded Signatures}
 \author{Erlend Aune$^{1}$ \quad Fabian N. Harang$^{2}$\\[.4em]
-\small $^{1}$Cognite; Norwegian University of Science and Technology (NTNU), Trondheim\\
-\small $^{2}$BI Norwegian Business School;\\
-\small Centre for Sustainable, Risk-Averse and Ethical Artificial Intelligence\\
-\small (SURE-AI), Simula Research Laboratory}
+\small $^{1}$Cognite; Norwegian University of Science and Technology (NTNU)\\
+\small $^{2}$BI Norwegian Business School; Simula Research Laboratories\\[14pt]
+\small\textit{This work was supported by the SURE-AI Centre grant 357482, Research Council of Norway.}}
 \date{}
 
 \begin{document}
@@ -41,9 +40,13 @@ spacing of displacements, and periodic motions concentrated in characteristic
 frequency bands. When such sequences are represented by path signatures for a
 linear readout, two design questions govern what the classifier can see: what
 quantity each discrete increment represents, and how positional spacing, whether
-across time steps or frequency bins, can be exposed at signature depth two. We
-study a polynomial lift that weights copies of each increment by polynomials in
-its index prior to path accumulation, formulated in a normalized Pascal basis.
+across time steps or frequency bins, can be exposed without escalating
+truncation depth. Remaining at signature depth two avoids the exponential tensor
+growth of higher depths and gives explicit control over the linear and bilinear
+interactions available to a ridge readout under limited training data. To this
+end, we study a polynomial lift that weights copies of each increment by
+polynomials in its index prior to path accumulation, formulated in a normalized
+Pascal basis.
 At depth two, the signed area between constant and linearly weighted copies sums
 ordered pairs of increments weighted by their index separation, exposing
 movement spacing in time and recovering one quarter of the Gini mean difference

@@ -36,7 +36,22 @@ Figure~\ref{fig:comp-movement}, which share the same initial, final, and average
 heights---therefore produce identical depth-two endpoints and zero signed area,
 forcing a conventional clocked signature to distinguish them at depth three.
 
-To make positional spacing visible directly at depth two, we attach \(P\)
+In principle, one could simply raise the truncation depth of an ordinary clocked
+signature to three, four, or five. Two considerations argue against doing so
+indiscriminately. First, tensor dimension grows exponentially with truncation
+depth \(m\) (scaling as \(C^m\) on \(C \geq 2\) channels), turning extraction
+into expensive higher-order tensor accumulation; by contrast, depth two reduces
+computation to a single linear pass of prefix sums and pairwise outer products
+and makes restricting interactions to selected channel pairs straightforward.
+Second, and equally important for representation learning, raising depth exposes
+every higher-order iterated integral at once rather than only the spacing cues
+of interest. When training data or held-out subjects are limited, flooding a
+regularized linear readout with wide, correlated higher-order tensors dilutes
+informative directions under \(\ell_2\) regularization and obscures what the
+classifier relies on. Working at depth two instead lets us specify explicitly
+which endpoints and pairwise signed areas the ridge model can see.
+
+To make positional spacing visible within this depth-two regime, we attach \(P\)
 polynomially weighted copies to each discrete increment \emph{before}
 accumulating the path, expressed in a normalized Pascal (binomial) basis.
 Because the constant copy \(b_0(r) = 1\) sits alongside the linearly weighted
